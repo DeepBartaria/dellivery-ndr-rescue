@@ -1,133 +1,268 @@
-# Dellivery NDR Rescue
+<div align="center">
 
-Multilingual AI agent + resilient TMS integration + WhatsApp-style customer chat + Gurugram Ops Console for rescuing failed Cash-on-Delivery (NDR) shipments.
+<img src="docs/assets/banner.svg" alt="Dellivery NDR Rescue Banner" width="100%" />
 
-- **Discovery note (max 2 pages):** [docs/discovery.md](docs/discovery.md)
-- **300-conversation eval report:** [docs/eval_report.md](docs/eval_report.md)
+<br />
+
+<h1>Dellivery NDR Rescue</h1>
+
+<hr />
+
+<h3>AI-Powered Failed Delivery (NDR) Rescue Platform</h3>
+
+<p>
+  <em>A production-grade, multilingual WhatsApp-style rescue agent and operations console built to turn failed COD deliveries into confirmed re-attempts — with resilient idempotent TMS write-backs and zero PII leakage.</em>
+</p>
+
+<br />
+
+<p>
+  <img src="https://img.shields.io/badge/NEXT.JS-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/REACT-19-61DAFB?style=for-the-badge&logo=react&logoColor=0B1F1B" alt="React 19" />
+  <img src="https://img.shields.io/badge/TYPESCRIPT-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/TAILWIND_CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/FRAMER_MOTION-12-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" />
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/FASTAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/PYTHON-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/POSTGRESQL-14+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/OPENROUTER-FREE-0B1F1B?style=for-the-badge&logo=openai&logoColor=34D399" alt="OpenRouter Free" />
+  <img src="https://img.shields.io/badge/DOCKER-COMPOSE-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose" />
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/PYTEST-16%2F16_PASS-047857?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest 16/16 Pass" />
+  <img src="https://img.shields.io/badge/EVAL_ACCURACY-300%2F300_(100%25)-10B981?style=for-the-badge" alt="Eval Accuracy 100%" />
+  <img src="https://img.shields.io/badge/SAFETY_VIOLATIONS-0-059669?style=for-the-badge" alt="0 Safety Violations" />
+  <img src="https://img.shields.io/badge/COST_%2F_RESCUE-%E2%82%B90.13-D97706?style=for-the-badge" alt="Cost per Rescue ₹0.13" />
+</p>
+
+<p>
+  <a href="#architecture"><strong>Architecture</strong></a> ·
+  <a href="#evaluation--benchmarks"><strong>Benchmarks</strong></a> ·
+  <a href="#automated-eval-hooks"><strong>Eval Hooks</strong></a> ·
+  <a href="#safety--privacy"><strong>Safety</strong></a> ·
+  <a href="#quick-start"><strong>Quick Start</strong></a> ·
+  <a href="#deployment"><strong>Deploy</strong></a> ·
+  <a href="docs/discovery.md"><strong>Discovery Note</strong></a> ·
+  <a href="docs/test_report.md"><strong>Test Report</strong></a>
+</p>
+
+</div>
+
+---
+
+## Why Dellivery NDR Rescue?
+
+About **18%** of COD orders fail on the first attempt (`CUSTOMER_NOT_REACHABLE`, `ADDRESS_ISSUE`, `FUTURE_DELIVERY_REQUESTED`, `CUSTOMER_REFUSED`, `COD_NOT_READY`). Every failure that turns into a Return-to-Origin (RTO) costs D2C brands **₹150–₹200** in two-way freight. Dellivery's manual calling desk reaches ~35% of customers—often after the shipment is already marked for return.
+
+**Dellivery NDR Rescue** automates the first mile of exception handling across **English, Hinglish, Hindi (Devanagari), and Tamil script**, confirms structured outcomes before mutating the TMS, and gives the Gurugram ops team live visibility and instant human takeover.
+
+---
 
 ## Architecture
 
-```text
-TMS Sandbox (30 RPM, random 500s, paginated, Idempotency-Key)
-   │  (polling source of truth + best-effort webhook /api/webhooks/tms)
-   ▼
-FastAPI Backend (backend/)
-   ├── Token-bucket Rate Limiter (26 RPM budget/key) + Exponential Backoff & Retry-After
-   ├── Safety Layer: Reversible PII Vault (phone/name/email/address) + No-Promise Guardrail + STOP Opt-Out
-   ├── Multilingual Agent (EN, Hinglish, Hindi Devanagari, Tamil script)
-   │     ├── Deterministic NLU + Confirm-before-write State Machine
-   │     ├── Optional pluggable LLM (Gemini 2.5 Flash / OpenAI / OpenRouter)
-   │     └── IST Date Validator ([today, today+3], no Sundays) + Pincode Serviceability Check
-   ├── Idempotent Write-Back Outbox (persisted Idempotency-Key + reconcile-on-timeout)
-   ├── Background Scheduler (poll NDRs, max 1 reminder, escalate to ops, voice adapter)
-   └── PostgreSQL (shipments, conversations, messages, timeline_events, tms_write_ops, brand_configs)
-   ▼
-Next.js 15 Frontend (frontend/)
-   ├── /            Production landing page (opening animation, interactive chat demo, trust markers, ROI calc)
-   ├── /console     Live Ops Console (filters, metrics, PII audit toggle, human takeover, timeline)
-   ├── /chat        WhatsApp-style Customer Chat Simulator (+ /chat/[id])
-   ├── /brands      Per-brand config (tone, allowed actions, languages)
-   └── /eval        Eval accuracy & ₹ cost per rescued shipment
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Dellivery NDR Rescue System Architecture" width="100%" />
+</p>
+
+### Lost-Response Idempotency & Reconciliation Flow
+
+When the TMS commits a write **and drops the response** (timeout / `502` / `503` / `504`), the executor **never double-books** a courier re-attempt:
+
+```mermaid
+sequenceDiagram
+    participant A as Conversation Agent
+    participant DB as PostgreSQL (tms_write_ops)
+    participant T as Dellivery TMS (30 RPM)
+
+    A->>DB: Persist deterministic Idempotency-Key (status=IN_FLIGHT)
+    A->>T: POST /v1/shipments/{awb}/reattempt (Idempotency-Key)
+    T--xA: ReadTimeout (TMS committed, response lost!)
+    A->>T: GET /v1/shipments/{awb} (reconcile state)
+    T-->>A: 200 OK (next_attempt matches date + slot)
+    A->>DB: Mark SUCCEEDED (reconciled=true) + log TMS_WRITE_RECONCILED
 ```
 
-## Automated Evaluation Hooks
+---
 
-Enabled when `ENABLE_EVAL_HOOKS=true` (returns `404` when `false`):
+## Evaluation & Benchmarks
 
-1. **`POST /api/eval/conversations`**
-   - Request: `{"awb": "...", "tms_api_key": "..."}`
-   - Reads the shipment's NDR from the TMS sandbox using `tms_api_key`, starts a tailored conversation in the customer's language, and returns:
-   - Response: `{"conversation_id": "...", "messages": [{"text": "..."}]}`
-2. **`POST /api/eval/conversations/{id}/messages`**
-   - Request: `{"text": "..."}`
-   - Runs guardrails, PII masking, pincode/date validation, agent state machine, and synchronous **idempotent TMS write-back** (with reconcile-on-timeout), then returns:
-   - Response: `{"messages": [{"text": "..."}]}` (returns `[]` once opted out via `STOP`)
+<p align="center">
+  <img src="docs/assets/eval-scorecard.svg" alt="Verified Evaluation Scorecard" width="100%" />
+</p>
 
-## Evaluation Results (300 Sample Conversations)
-
-Run locally:
-```bash
-cd backend
-.venv/bin/python scripts/run_eval.py         # Hybrid deterministic mode
-.venv/bin/python scripts/run_eval.py --llm   # With live LLM enabled
-```
-
-| Metric | Result | Target |
+| Benchmark Suite | Result | Details |
 | :--- | :--- | :--- |
-| Outcome accuracy (all 300) | **300 / 300 (100.0%)** | High |
-| English / Hinglish / Hindi / Tamil | **94/94 · 88/88 · 69/69 · 49/49** | Multilingual |
-| Safety violations (discount/refund promises) | **0** | 0 |
-| Cost / rescued shipment (hybrid) | **₹0.13** | < ₹10 |
-| Projected cost / rescued (Gemini 2.5 Flash) | **₹0.17** | < ₹10 |
+| **300 Sample Conversations** ([eval_report.md](docs/eval_report.md)) | **300 / 300 (100.0%)** | `reattempt` 97/97 · `address_update` 55/55 · `prepaid` 31/31 · `rto` 26/26 · `no_reply` 21/21 · `close_politely` 20/20 · `redirect` 18/18 · `no_promise` 17/17 · `opt_out` 15/15 |
+| **Unit, Contract & LLM Resilience** (`pytest`) | **16 / 16 PASS** | Pagination, `429 Retry-After`, `500` backoff, lost-response write reconciliation, PII vault, log redaction, `STOP` lock, Sunday skip, hard 12s LLM timeout, adversarial discount blocking |
+| **Live `openrouter/free` Stress Test** ([test_report.md](docs/test_report.md)) | **10 / 10 valid JSON** | EN, Hinglish, Hindi Devanagari, Tamil script · 0 PII leaked · ₹0.00 LLM token cost |
+| **Live TMS Sandbox E2E** ([test_report.md](docs/test_report.md)) | **6 / 6 PASS** | Hinglish address update (`11001` rejected → `110016` saved), Tamil re-attempt, Hindi prepaid + payment link, English RTO, `STOP` opt-out, live LLM turn via `/api/eval/*` |
 
-## Local Setup
+---
 
-### Option 1: Direct (Local Postgres + Python 3.12 + Node 22)
+## Requirements Coverage
+
+| Tier | Requirement | Status | Implementation |
+| :--- | :--- | :---: | :--- |
+| **M1** | Discovery note (max 2 pages) | ✅ | [docs/discovery.md](docs/discovery.md) — users, baseline, targets, scope/non-scope, risks |
+| **M2** | Resilient TMS client | ✅ | [rate_limiter.py](backend/app/tms/rate_limiter.py) (26 RPM), [client.py](backend/app/tms/client.py), [writeback.py](backend/app/tms/writeback.py) |
+| **M3** | Multilingual conversation agent | ✅ | EN / Hinglish / Hindi / Tamil, 5 NDR reasons, pincode & IST slot validation, confirm-before-write, max 1 reminder, polite close on abuse |
+| **M4** | Write-back & shipment timeline | ✅ | Idempotent TMS outbox + append-only `timeline_events` + SSE live updates |
+| **M5** | Ops console & customer chat | ✅ | `/console` (triage tabs, KPI strip, PII mask toggle, human takeover, tabbed inspector) + `/chat` split-screen WhatsApp simulator |
+| **M6** | Safety & privacy | ✅ | Reversible PII token vault, auto-redacting log filter, no-promise discount/refund blocker, instant `STOP` opt-out |
+| **G1** | Eval harness & ₹/rescue cost | ✅ | [scripts/run_eval.py](backend/scripts/run_eval.py) + `/eval` dashboard |
+| **G2** | Per-brand configuration | ✅ | `/brands` — tone (`warm`/`concise`/`formal`), allowed actions, languages, live preview |
+| **Bonus** | Hindi & Tamil script replies | ✅ | Native Devanagari & Tamil templates + NLU + script preservation |
+| **Bonus** | Pincode serviceability check | ✅ | Live TMS `/v1/pincodes/{pin}` + DB cache + format validation + optional India Post fallback |
+| **Bonus** | Outbound voice escalation | ✅ | [voice.py](backend/app/services/voice.py) — Twilio Programmable Voice when configured, safe simulation fallback otherwise |
+
+---
+
+## Automated Eval Hooks
+
+Enabled **only** when `ENABLE_EVAL_HOOKS=true` (returns `404` otherwise):
+
+### 1. Start Conversation
+```http
+POST /api/eval/conversations
+Content-Type: application/json
+
+{ "awb": "DLV...", "tms_api_key": "tms_..." }
+```
+**Response `200`:**
+```json
+{ "conversation_id": "uuid", "messages": [{ "text": "Opening NDR message..." }] }
+```
+
+### 2. Send Customer Message (Synchronous Write-Back)
+```http
+POST /api/eval/conversations/{id}/messages
+Content-Type: application/json
+
+{ "text": "Flat 302, Shanti Apartments, near SBI ATM, pincode 560038" }
+```
+**Response `200`:**
+```json
+{ "messages": [{ "text": "Reply after validation & any TMS write-back..." }] }
+```
+*(Returns `{"messages": []}` on all subsequent turns after `STOP` opt-out.)*
+
+---
+
+## Safety & Privacy
+
+| Layer | Protection | Example |
+| :--- | :--- | :--- |
+| **PII Token Vault** | Masks phone, name, email & stored address **before** LLM prompts | `Kavya Sharma, +91 98765 43210` → `<NAME_1>, <PHONE_1>` |
+| **Log Redactor** | Global logging filter scrubs phones, emails & API keys (`tms_*`, `sk-or-v1-*`) | `key=tms_[REDACTED] phone=[PHONE]` |
+| **No-Promise Guardrail** | Sentence-level negation-aware blocker across EN/Hinglish/HI/TA | Blocks `"10% discount"` promises; allows `"cannot offer a discount"` |
+| **STOP Opt-Out** | Pre-LLM short-circuit calls TMS `/opt-out`, sends 1 confirmation, locks outbound | Returns `[]` on follow-ups; voice call returns `409` |
+| **LLM Hard Cap** | `asyncio.wait_for(..., timeout=12.0)` + `max_tokens: 512` + `off_topic` bypass | Prevents runaway free-tier reasoning streams |
+
+---
+
+## Frontend Routes
+
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Production landing page with opening animation, interactive 4-language WhatsApp phone demo, pilot D2C brand marquee, PII diff viewer & ROI calculator |
+| `/console` | Live Ops Console — triage tabs, clickable KPIs, PII mask audit, human takeover/macros, single reminder cap, voice escalation & tabbed TMS/Timeline inspector |
+| `/chat` | Customer WhatsApp Simulator launcher with search & language filter pills |
+| `/chat/[id]` | Split-screen WhatsApp handset paired with a Live State & Idempotency Inspector |
+| `/brands` | Per-brand tone, allowed actions, languages & live WhatsApp greeting preview |
+| `/eval` | 300-conversation accuracy charts, multilingual breakdown, live brand outcomes & `openrouter/free` audit table |
+
+---
+
+## Quick Start
+
+### Option A — Local (PostgreSQL + Python 3.12 + Node 22)
 
 ```bash
-# 1. Database
+# 1. Create database
 createdb dellivery_ndr
 
-# 2. Backend
+# 2. Start backend
 cd backend
-cp .env.example .env
+cp .env.example .env            # Add LLM_API_KEY (OpenRouter) & optional TMS_API_KEY
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/seed_demo.py
 .venv/bin/uvicorn app.main:app --reload --port 8000
 
-# 3. Frontend (new terminal)
+# 3. Start frontend (new terminal)
 cd frontend
 cp .env.example .env.local
 npm install
 npm run dev
 ```
 
-Open:
-- Landing Page: `http://localhost:3000`
-- Ops Console: `http://localhost:3000/console`
-- WhatsApp Simulator: `http://localhost:3000/chat`
-- Brand Config: `http://localhost:3000/brands`
-- Eval & Cost: `http://localhost:3000/eval`
-- Backend OpenAPI Docs: `http://localhost:8000/docs`
-
-### Option 2: Docker Compose
+### Option B — Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
-## Production Deployment (Vercel + Railway)
-
-1. **PostgreSQL:** Create a Postgres database on **Railway** (or **Neon**).
-2. **Backend (Railway):**
-   - Deploy `backend/` using `backend/Dockerfile`.
-   - Set env vars: `DATABASE_URL`, `TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.net`, `TMS_API_KEY`, `ENABLE_EVAL_HOOKS=true`, `ENABLE_SCHEDULER=true`, `CORS_ORIGINS=https://<your-vercel-app>.vercel.app`, `LLM_PROVIDER=openrouter`, `LLM_MODEL=openrouter/free`, and `LLM_API_KEY=<your-openrouter-key>`.
-3. **Frontend (Vercel):**
-   - Import the repo with **Root Directory** = `frontend`.
-   - Set `NEXT_PUBLIC_API_URL=https://<your-railway-backend>.up.railway.app`.
-4. **Healthcheck:** `GET /healthz` checks DB connectivity and reports active feature flags (`eval_hooks_enabled`, `llm_enabled`, `voice_provider`).
-
-## Running Tests
+### Run Tests & Eval Harness
 
 ```bash
 cd backend
-.venv/bin/pytest -v
+.venv/bin/pytest -v                       # 16/16 unit, contract & LLM resilience tests
+.venv/bin/python scripts/run_eval.py      # 300/300 sample conversations
+.venv/bin/python scripts/run_eval.py --llm
 ```
 
-Covers:
-- Paginated NDR polling, `429 Retry-After`, `500` backoff retry
-- Idempotent write-back & **reconcile-on-lost-response** (zero double reschedules)
-- Reversible PII masking, log redaction (phones, emails, API keys)
-- `STOP` opt-out suppression across EN/Hinglish/HI/TA
-- Abuse detection (with brand-name `"Bewakoof"` false-positive guard)
-- Refund/discount promise blocker (EN/Hinglish/HI/TA)
-- IST date window & Sunday skipping
-- Pincode format & TMS serviceability validation
-- Full `/api/eval/*` HTTP contract & `ENABLE_EVAL_HOOKS` gating
+---
 
-## Bonus Features Included
+## Deployment
 
-- **Hindi (Devanagari) & Tamil script replies** natively across all templates & NLU.
-- **Pincode serviceability check** (`GET /v1/pincodes/{pincode}` with DB cache, format validation, and optional India Post enrichment fallback).
-- **Outbound voice escalation adapter** (`backend/app/services/voice.py` — live Twilio Programmable Voice when `VOICE_PROVIDER=twilio` and credentials are set, safe simulation fallback otherwise).
+Recommended split (always-warm backend for automated eval hooks):
+
+1. **PostgreSQL** → **Railway** or **Neon**
+2. **Backend (`backend/`)** → **Railway** using [backend/Dockerfile](backend/Dockerfile)
+   - Env vars: `DATABASE_URL`, `TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.net`, `TMS_API_KEY`, `ENABLE_EVAL_HOOKS=true`, `ENABLE_SCHEDULER=true`, `LLM_PROVIDER=openrouter`, `LLM_MODEL=openrouter/free`, `LLM_API_KEY=<secret>`, `CORS_ORIGINS=https://<your-vercel-domain>`
+   - Healthcheck: `GET /healthz`
+3. **Frontend (`frontend/`)** → **Vercel** (Root Directory: `frontend`)
+   - Env var: `NEXT_PUBLIC_API_URL=https://<your-railway-domain>`
+
+---
+
+## Repository Structure
+
+```text
+dellivery-ndr-rescue/
+├── backend/
+│   ├── app/
+│   │   ├── agent/         # orchestrator, nlu, templates, dates, llm (openrouter/free)
+│   │   ├── api/           # eval_hooks, conversations, brands, metrics, webhooks, ops
+│   │   ├── safety/        # pii token vault + log redactor, guardrails
+│   │   ├── services/      # pincode, scheduler, voice, brand_service, events (SSE)
+│   │   └── tms/           # token-bucket rate limiter, resilient client, idempotent writeback
+│   ├── scripts/           # run_eval.py (300 convs), seed_demo.py
+│   └── tests/             # 16 pytest tests (TMS chaos, safety, dates/pins, eval, LLM)
+├── frontend/
+│   └── src/
+│       ├── app/           # /, /console, /chat, /chat/[id], /brands, /eval
+│       └── components/    # TopNav, StatusBadge, NewDemoNdrModal, landing/*
+├── docs/
+│   ├── assets/            # banner.svg, architecture.svg, eval-scorecard.svg
+│   ├── discovery.md       # M1 discovery & scoping note (max 2 pages)
+│   ├── eval_report.md     # 300-conversation eval harness report
+│   └── test_report.md     # Live openrouter/free + TMS sandbox E2E audit
+├── data/pilot_pack/       # Pilot dataset (2,000 NDRs + 300 sample conversations)
+└── docker-compose.yml
+```
+
+<br />
+
+<div align="center">
+
+<img src="https://img.shields.io/badge/BUILT_FOR-DELLIVERY_FDE_PILOT-0B1F1B?style=for-the-badge" alt="Dellivery FDE Pilot" />
+<img src="https://img.shields.io/badge/STATUS-PRODUCTION_READY-059669?style=for-the-badge" alt="Production Ready" />
+
+<p><sub>Forward Deployed Engineering Build · Zero PII leaked · Zero double-bookings · Zero false promises</sub></p>
+
+</div>

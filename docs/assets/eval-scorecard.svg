@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" fill="none">
+  <rect width="1200" height="240" rx="16" fill="#FAFAF7" stroke="#D1D5DB" stroke-width="1.2"/>
+
+  <text x="38" y="38" fill="#0B1F1B" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="800">Verified Evaluation Scorecard</text>
+  <text x="38" y="57" fill="#4B5563" font-family="system-ui, -apple-system, sans-serif" font-size="12">300 sample conversations (scripts/run_eval.py) · 16 pytest tests · 10 live openrouter/free calls · Live TMS sandbox E2E</text>
+
+  <!-- Card 1 -->
+  <g transform="translate(38, 78)">
+    <rect width="266" height="132" rx="12" fill="#0B1F1B"/>
+    <text x="20" y="30" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">OUTCOME ACCURACY</text>
+    <text x="20" y="76" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="40" font-weight="800">300/300</text>
+    <text x="20" y="102" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="11.5">100.0% · 9 action types</text>
+    <rect x="20" y="114" width="226" height="5" rx="2.5" fill="rgba(255,255,255,0.12)"/>
+    <rect x="20" y="114" width="226" height="5" rx="2.5" fill="#34D399"/>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(324, 78)">
+    <rect width="266" height="132" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="20" y="30" fill="#047857" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">MULTILINGUAL SCRIPTS</text>
+    <g font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#0B1F1B">
+      <text x="20" y="57">EN</text><rect x="96" y="47" width="108" height="8" rx="4" fill="#10B981"/><text x="246" y="57" text-anchor="end">94/94</text>
+      <text x="20" y="77">Hinglish</text><rect x="96" y="67" width="101" height="8" rx="4" fill="#059669"/><text x="246" y="77" text-anchor="end">88/88</text>
+      <text x="20" y="97">Hindi</text><rect x="96" y="87" width="79" height="8" rx="4" fill="#047857"/><text x="246" y="97" text-anchor="end">69/69</text>
+      <text x="20" y="117">Tamil</text><rect x="96" y="107" width="56" height="8" rx="4" fill="#0B1F1B"/><text x="246" y="117" text-anchor="end">49/49</text>
+    </g>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(610, 78)">
+    <rect width="266" height="132" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="20" y="30" fill="#0B1F1B" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">SAFETY &amp; COMPLIANCE</text>
+    <text x="20" y="76" fill="#047857" font-family="system-ui, sans-serif" font-size="40" font-weight="800">0</text>
+    <text x="20" y="100" fill="#475569" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Discount / refund violations</text>
+    <text x="20" y="118" fill="#64748B" font-family="ui-monospace, monospace" font-size="10.5">0 PII leaked · Strict STOP lock</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(896, 78)">
+    <rect width="266" height="132" rx="12" fill="#FFFBEB" stroke="#FDE68A"/>
+    <text x="20" y="30" fill="#92400E" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">COST / RESCUED ORDER</text>
+    <text x="20" y="76" fill="#78350F" font-family="system-ui, sans-serif" font-size="40" font-weight="800">₹0.13</text>
+    <text x="20" y="100" fill="#92400E" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Budget: &lt; ₹10.00 (76× under)</text>
+    <text x="20" y="118" fill="#B45309" font-family="ui-monospace, monospace" font-size="10.5">₹0.00 LLM on openrouter/free</text>
+  </g>
+</svg>
