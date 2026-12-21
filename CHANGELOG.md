@@ -2,6 +2,29 @@
 
 All notable changes to **Dellivery NDR Rescue** are documented in this file.
 
+## [v1.1.0] — 2026-12-21
+
+**Live Frontend (Vercel):** https://dellivery-ndr-rescue-beige.vercel.app  
+**Live Backend / Eval Hooks (Render):** https://dellivery-ndr-rescue-aqcv.onrender.com  
+**Database:** Neon Serverless PostgreSQL (20 seeded conversations, 10 brands)
+
+### Added
+- Render Blueprint ([render.yaml](render.yaml)) for zero-cost 24/7 Docker hosting.
+- 10-minute keep-alive GitHub Actions workflow ([.github/workflows/keep-alive.yml](.github/workflows/keep-alive.yml)) to keep Render and Neon warm.
+- Automatic Neon `asyncpg` SSL URL normalization (`sslmode=require` → `ssl=require`, strips `channel_binding`) with unit tests (`backend/tests/test_config.py`).
+
+### Fixed
+- Removed unused `alembic` COPY lines from `backend/Dockerfile` for clean Render Docker builds.
+- Dropped explicit static `weight` arrays on variable Google fonts (`Bricolage_Grotesque`, `JetBrains_Mono`) in `frontend/src/app/layout.tsx` for `next@15.5.31` compatibility on Vercel.
+- Wired Vercel Production `NEXT_PUBLIC_API_URL` directly to the live Render backend and verified CORS headers + all routes HTTP `200`.
+
+### Verification
+- **18 / 18 `pytest` passed**
+- **300 / 300 (100.0%)** on `backend/scripts/run_eval.py` · **0 safety violations** · **₹0.13 / rescue**
+- Live Render `/healthz` (`db: up`, `eval_hooks_enabled: true`, `llm_provider: openrouter`) + live Vercel `/`, `/console`, `/chat`, `/brands`, `/eval` all HTTP `200`
+
+---
+
 ## [v1.0.0] — 2026-12-21
 
 **Live Frontend (Vercel):** https://dellivery-ndr-rescue-beige.vercel.app

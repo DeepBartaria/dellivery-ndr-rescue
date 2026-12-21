@@ -20,8 +20,11 @@
   <a href="https://dellivery-ndr-rescue-beige.vercel.app">
     <img src="https://img.shields.io/badge/LIVE_DEMO-VERCEL-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo on Vercel" />
   </a>
-  <a href="https://github.com/DeepBartaria/dellivery-ndr-rescue/releases/tag/v1.0.0">
-    <img src="https://img.shields.io/badge/RELEASE-v1.0.0-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.0" />
+  <a href="https://dellivery-ndr-rescue-aqcv.onrender.com/healthz">
+    <img src="https://img.shields.io/badge/API-RENDER_LIVE-46E3B7?style=for-the-badge&logo=render&logoColor=0B1F1B" alt="Live Backend on Render" />
+  </a>
+  <a href="https://github.com/DeepBartaria/dellivery-ndr-rescue/releases/tag/v1.1.0">
+    <img src="https://img.shields.io/badge/RELEASE-v1.1.0-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.1.0" />
   </a>
 </p>
 
