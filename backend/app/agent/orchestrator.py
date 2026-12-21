@@ -24,6 +24,7 @@ from app.safety.pii import mask_for_llm, unmask_from_llm
 from app.services.brand_service import get_brand_config
 from app.services.events import record_event
 from app.services.pincode import check_pincode_serviceability
+from app.services.voice import trigger_outbound_voice_call
 from app.tms.client import TmsClient
 from app.tms.writeback import execute_tms_write
 
@@ -48,6 +49,18 @@ def _initial_language(shipment: Shipment, fallback: str = "en") -> str:
     return fallback
 
 
+def _resolve_allowed_language(candidate: str, brand_cfg: Any) -> tuple[str, bool]:
+    """Enforce per-brand enabled languages (G2). Returns (effective_lang, fell_back)."""
+    if not brand_cfg or not brand_cfg.languages:
+        return candidate, False
+    allowed = [str(x).lower() for x in brand_cfg.languages]
+    if candidate in allowed:
+        return candidate, False
+    default_lang = (brand_cfg.default_language or "en").lower()
+    fallback = default_lang if default_lang in allowed else allowed[0]
+    return fallback, True
+
+
 async def start_conversation(
     db: AsyncSession,
     *,
@@ -58,9 +71,10 @@ async def start_conversation(
     language_override: str | None = None,
 ) -> tuple[Conversation, list[str]]:
     brand_cfg = await get_brand_config(db, shipment.brand)
-    lang = language_override or _initial_language(
+    raw_lang = language_override or _initial_language(
         shipment, fallback=(brand_cfg.default_language if brand_cfg else "en")
     )
+    lang, _ = _resolve_allowed_language(raw_lang, brand_cfg)
     tone = brand_cfg.tone if brand_cfg else "warm"
 
     conv = Conversation(
@@ -223,10 +237,21 @@ async def handle_customer_message(
         )
         return await _emit_agent_replies(db, conversation, shipment, [reply], intent="opt_out")
 
-    # 4. Deterministic NLU parse (also detects customer's language/script)
+    # 4. Deterministic NLU parse (also detects customer's language/script, bounded by brand config)
     has_pending = conversation.pending_proposal is not None
     nlu = parse_turn(customer_text, current_lang=conversation.language, has_pending=has_pending)
-    conversation.language = nlu.language
+    effective_lang, lang_fell_back = _resolve_allowed_language(nlu.language, brand_cfg)
+    if lang_fell_back:
+        await record_event(
+            db,
+            awb=shipment.awb,
+            conversation_id=conversation.id,
+            event_type="BRAND_LANGUAGE_FALLBACK",
+            actor="system",
+            summary=f"Language '{nlu.language}' disabled for {conversation.brand}; replied in '{effective_lang}'",
+            detail={"requested": nlu.language, "effective": effective_lang},
+        )
+    conversation.language = effective_lang
     lang = conversation.language
 
     # 5. Deterministic abuse check -> close politely, NO write-back
@@ -719,6 +744,25 @@ async def send_single_reminder(
             actor="system",
             summary="No reply after reminder; handed over to Gurugram NDR desk",
         )
+        # Bonus: automatically trigger outbound voice escalation once for non-eval no-reply shipments
+        if not conversation.is_eval and not conversation.voice_call_status and not shipment.opted_out:
+            voice_res = await trigger_outbound_voice_call(
+                awb=shipment.awb,
+                brand=shipment.brand,
+                phone=shipment.customer_phone,
+                language=conversation.language,
+                reason_code=shipment.reason_code,
+            )
+            conversation.voice_call_status = voice_res.status
+            await record_event(
+                db,
+                awb=shipment.awb,
+                conversation_id=conversation.id,
+                event_type="VOICE_CALL_TRIGGERED",
+                actor="system",
+                summary=f"Auto voice escalation ({voice_res.provider}): {voice_res.status}",
+                detail={"provider": voice_res.provider, "status": voice_res.status, "auto": True},
+            )
         await db.commit()
         return False, None
 

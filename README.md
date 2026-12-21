@@ -45,7 +45,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/PYTEST-16%2F16_PASS-047857?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest 16/16 Pass" />
+  <img src="https://img.shields.io/badge/PYTEST-20%2F20_PASS-047857?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest 20/20 Pass" />
   <img src="https://img.shields.io/badge/EVAL_ACCURACY-300%2F300_(100%25)-10B981?style=for-the-badge" alt="Eval Accuracy 100%" />
   <img src="https://img.shields.io/badge/SAFETY_VIOLATIONS-0-059669?style=for-the-badge" alt="0 Safety Violations" />
   <img src="https://img.shields.io/badge/COST_%2F_RESCUE-%E2%82%B90.13-D97706?style=for-the-badge" alt="Cost per Rescue ₹0.13" />

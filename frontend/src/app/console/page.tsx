@@ -301,7 +301,7 @@ export default function OpsConsolePage() {
       </div>
 
       {/* KPI Strip (clickable to triage queue) */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <KpiCard
           label="Contacted"
           value={metrics ? `${metrics.contacted}` : "—"}
@@ -309,6 +309,18 @@ export default function OpsConsolePage() {
           icon={MessageSquare}
           dot="bg-sky-500"
           onClick={() => setQueueTab("ACTIVE")}
+        />
+        <KpiCard
+          label="Resolved"
+          value={metrics ? `${metrics.resolved}` : "—"}
+          meta={
+            metrics && metrics.contacted > 0
+              ? `${Math.round((metrics.resolved / metrics.contacted) * 100)}% closed`
+              : "Total closed"
+          }
+          icon={CheckCircle2}
+          dot="bg-teal-600"
+          onClick={() => setQueueTab("ALL")}
         />
         <KpiCard
           label="Rescued %"
