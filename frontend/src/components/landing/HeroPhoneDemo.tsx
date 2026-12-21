@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgeCheck, CheckCheck, ShieldCheck, CheckCircle2, Sparkles } from "lucide-react";
+import {
+  BadgeCheck,
+  CheckCheck,
+  CheckCircle2,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
 type LangKey = "hinglish" | "en" | "hi" | "ta";
 
@@ -172,9 +179,11 @@ const SCENARIOS: Record<LangKey, LangScenario> = {
 };
 
 const LANG_ORDER: LangKey[] = ["hinglish", "en", "hi", "ta"];
+const STAGES = ["Detect", "Mask PII", "Verify", "TMS Write"];
 
 export function HeroPhoneDemo() {
   const [lang, setLang] = useState<LangKey>("hinglish");
+  const [runKey, setRunKey] = useState(0);
   const [visibleCount, setVisibleCount] = useState(1);
 
   const scenario = SCENARIOS[lang];
@@ -187,47 +196,97 @@ export function HeroPhoneDemo() {
       ids.push(
         window.setTimeout(() => {
           setVisibleCount(idx + 1);
-        }, idx * 820)
+        }, idx * 780)
       );
     });
     return () => ids.forEach((id) => window.clearTimeout(id));
-  }, [lang, scenario.messages]);
+  }, [lang, runKey, scenario.messages]);
 
   const isComplete = visibleCount >= scenario.messages.length;
+  const activeStage = isComplete
+    ? 3
+    : visibleCount >= 4
+      ? 2
+      : visibleCount >= 2
+        ? 1
+        : 0;
 
   return (
-    <div className="relative mx-auto w-full max-w-[400px]">
-      {/* Language switcher tabs above phone */}
-      <div className="mb-3 flex items-center justify-center gap-1 rounded-xl border border-[#0B1F1B]/10 bg-white p-1 shadow-sm">
-        {LANG_ORDER.map((key) => {
-          const active = key === lang;
+    <div className="relative mx-auto w-full max-w-[412px]">
+      {/* Language switcher tabs + replay */}
+      <div className="mb-2.5 flex items-center gap-1.5">
+        <div className="flex flex-1 items-center gap-1 rounded-xl border border-[#0B1F1B]/10 bg-white p-1 shadow-sm">
+          {LANG_ORDER.map((key) => {
+            const active = key === lang;
+            return (
+              <button
+                key={key}
+                onClick={() => setLang(key)}
+                className={`relative flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
+                  active ? "text-white" : "text-[#0B1F1B]/65 hover:text-[#0B1F1B]"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="hero-lang-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-[#0B1F1B]"
+                  />
+                )}
+                <span className="relative z-10">{SCENARIOS[key].label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <button
+          onClick={() => setRunKey((k) => k + 1)}
+          title="Replay rescue conversation"
+          aria-label="Replay demo"
+          className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border border-[#0B1F1B]/10 bg-white text-[#0B1F1B]/60 shadow-sm transition hover:border-emerald-500 hover:text-emerald-700"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      {/* Pipeline micro-stepper */}
+      <div className="mb-3 grid grid-cols-4 gap-1.5 px-0.5">
+        {STAGES.map((stage, i) => {
+          const done = i < activeStage || isComplete;
+          const current = i === activeStage && !isComplete;
           return (
-            <button
-              key={key}
-              onClick={() => setLang(key)}
-              className={`relative flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                active ? "text-white" : "text-[#0B1F1B]/65 hover:text-[#0B1F1B]"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="hero-lang-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-lg bg-[#0B1F1B]"
+            <div key={stage} className="space-y-1">
+              <div className="h-1 w-full overflow-hidden rounded-full bg-[#0B1F1B]/10">
+                <motion.div
+                  initial={false}
+                  animate={{ width: done ? "100%" : current ? "55%" : "0%" }}
+                  transition={{ duration: 0.35 }}
+                  className={`h-full rounded-full ${
+                    done ? "bg-emerald-600" : "bg-amber-500"
+                  }`}
                 />
-              )}
-              <span className="relative z-10">{SCENARIOS[key].label}</span>
-            </button>
+              </div>
+              <div
+                className={`text-center text-[10px] font-medium transition-colors ${
+                  done
+                    ? "text-emerald-800"
+                    : current
+                      ? "text-amber-700"
+                      : "text-[#0B1F1B]/35"
+                }`}
+              >
+                {stage}
+              </div>
+            </div>
           );
         })}
       </div>
 
       {/* Handset Frame */}
-      <div className="overflow-hidden rounded-[26px] border border-[#0B1F1B]/15 bg-white shadow-[0_24px_60px_-20px_rgba(11,31,27,0.28)]">
+      <div className="overflow-hidden rounded-[26px] border border-[#0B1F1B]/15 bg-white shadow-[0_28px_64px_-22px_rgba(11,31,27,0.32)]">
         {/* WhatsApp-style header */}
         <div className="flex items-center justify-between bg-[#075E54] px-4 py-3 text-white">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#128C7E] font-display text-sm font-bold">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#128C7E] font-display text-sm font-bold ring-1 ring-white/15">
               D
             </div>
             <div>
@@ -240,13 +299,13 @@ export function HeroPhoneDemo() {
               </div>
             </div>
           </div>
-          <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium">
+          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold tabular-nums">
             ₹{scenario.amount}
           </span>
         </div>
 
         {/* Messages canvas */}
-        <div className="wa-wallpaper flex h-[372px] flex-col gap-2 overflow-y-auto p-3.5 scrollbar-thin">
+        <div className="wa-wallpaper flex h-[360px] flex-col gap-2 overflow-y-auto p-3.5 scrollbar-thin">
           <div className="mx-auto mb-0.5 flex items-center gap-1 rounded-md bg-[#FFF8DC] px-2.5 py-1 text-[10px] font-medium text-[#7A5D12] border border-[#F0E2A8]">
             <ShieldCheck className="h-3 w-3 shrink-0" />
             PII masked · No discounts promised
@@ -257,10 +316,10 @@ export function HeroPhoneDemo() {
               const isCust = m.from === "customer";
               return (
                 <motion.div
-                  key={`${lang}-${idx}`}
+                  key={`${lang}-${runKey}-${idx}`}
                   initial={{ opacity: 0, y: 10, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   className={`flex ${isCust ? "justify-end" : "justify-start"}`}
                 >
                   <div
@@ -303,23 +362,23 @@ export function HeroPhoneDemo() {
               className="flex justify-start"
             >
               <div className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-2 shadow-sm">
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.2s]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.1s]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-600/60 [animation-delay:-0.2s]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-600/60 [animation-delay:-0.1s]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-600/60" />
               </div>
             </motion.div>
           )}
         </div>
       </div>
 
-      {/* Floating TMS Write-Back confirmation pill */}
+      {/* TMS Write-Back confirmation pill */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={`${lang}-${isComplete ? "done" : "wait"}`}
+          key={`${lang}-${runKey}-${isComplete ? "done" : "wait"}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.28 }}
+          transition={{ duration: 0.25 }}
           className={`mt-3 flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 shadow-sm ${
             isComplete
               ? "border-emerald-300 bg-emerald-50 text-emerald-950"
@@ -333,7 +392,7 @@ export function HeroPhoneDemo() {
           )}
           <div className="min-w-0">
             <div className="font-mono text-[10.5px] font-semibold">
-              {isComplete ? `TMS · ${scenario.tmsEvent}` : "Agent orchestrating turn…"}
+              {isComplete ? `TMS · ${scenario.tmsEvent}` : "Orchestrating turn…"}
             </div>
             <div className="truncate text-[11px] opacity-80">
               {isComplete

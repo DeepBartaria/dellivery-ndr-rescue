@@ -10,6 +10,13 @@
     @apply bg-[#FAFAF7] text-[#0B1F1B] antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-none ring-2 ring-emerald-600/40 ring-offset-1;
+  }
 }
 
 .tabular-nums {
@@ -17,23 +24,59 @@
 }
 
 .wa-wallpaper {
-  background-color: #efeae2;
-  background-image: radial-gradient(rgba(7, 94, 84, 0.06) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-color: #ece5dd;
+  background-image:
+    radial-gradient(rgba(7, 94, 84, 0.055) 1px, transparent 1px),
+    radial-gradient(rgba(11, 31, 27, 0.025) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
 }
 
 .hero-grid {
   background-image:
-    linear-gradient(to right, rgba(11, 31, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 31, 27, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(11, 31, 27, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 31, 27, 0.04) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
 .pine-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 56px 56px;
+}
+
+/* Tactile custom range slider for ROI calculator */
+input[type="range"].roi-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+input[type="range"].roi-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #0b1f1b;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(11, 31, 27, 0.28);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+input[type="range"].roi-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #047857;
+}
+input[type="range"].roi-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #0b1f1b;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(11, 31, 27, 0.28);
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 @keyframes marquee {
@@ -46,7 +89,7 @@
 }
 
 .animate-marquee {
-  animation: marquee 32s linear infinite;
+  animation: marquee 30s linear infinite;
 }
 
 .animate-marquee:hover {
@@ -58,7 +101,7 @@
   height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full;
+  @apply bg-[#0B1F1B]/15 rounded-full hover:bg-[#0B1F1B]/30;
 }
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;

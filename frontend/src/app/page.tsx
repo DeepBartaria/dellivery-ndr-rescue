@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { OpeningIntro } from "@/components/landing/OpeningIntro";
+import { ScrollProgress } from "@/components/landing/ScrollProgress";
 import { HeroPhoneDemo } from "@/components/landing/HeroPhoneDemo";
 import { TrustedBrandsMarquee } from "@/components/landing/TrustedBrandsMarquee";
 import { RoiCalculator } from "@/components/landing/RoiCalculator";
@@ -72,6 +73,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col">
       <OpeningIntro />
+      <ScrollProgress />
 
       {/* HERO */}
       <section className="relative overflow-hidden hero-grid border-b border-[#0B1F1B]/8">
