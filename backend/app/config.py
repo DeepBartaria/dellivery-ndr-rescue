@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = "openrouter/free"
     llm_usd_to_inr: float = 84.5
-    llm_timeout_seconds: float = 15.0
+    llm_timeout_seconds: float = 12.0
 
     voice_provider: str = "mock"  # none | twilio | mock
     twilio_account_sid: str = ""

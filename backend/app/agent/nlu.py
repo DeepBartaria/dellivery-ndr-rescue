@@ -138,9 +138,11 @@ def extract_pincode(text: str) -> str | None:
         if not prev_c.isdigit() and not next_c.isdigit():
             return pin
     # 3. Trailing/isolated 5-digit malformed pin (like "landmark Government school, 40002" or "Sorry, 11001 hai")
-    m = _SHORT_BAD_PIN_RE.search(text)
-    if m:
-        return m.group(1)
+    # Guard against bare round prices like "20000 ke andar" or "15000 rupees"
+    if not re.search(r"(?i)(?:₹|rs\.?|inr|rupees?|\bke\s+andar\b|\bunder\b|\bbudget\b)", text):
+        m = _SHORT_BAD_PIN_RE.search(text)
+        if m and not m.group(1).endswith("000"):
+            return m.group(1)
     return None
 
 
@@ -201,8 +203,9 @@ def extract_address_parts(text: str) -> tuple[str | None, str | None, str | None
 
 # --- Other intents ---
 _PREPAID_RE = re.compile(
-    r"(?i)\b(?:prepaid|pay\s+online|online\s+pay|online\s+payment|upi|gpay|phonepe|paytm|card\s+se|"
-    r"cash\s+nahi|no\s+cash|payment\s+link|link\s+bhej)\b|"
+    r"(?i)\b(?:prepaid|pay\s+online|online\s+pay|online\s+payment|upi|gpay|phonepe|paytm|qr(?:\s+code)?|"
+    r"card\s+se|cash\s+nahi|no\s+cash|no\s+notes|no\s+change|chutta\s+nahi|clear\s+the\s+bill|"
+    r"payment\s+link|link\s+bhej|pay\s+digitally)\b|"
     r"ऑनलाइन|प्रीपेड|नकद\s*नहीं|पेमेंट\s*लिंक|"
     r"ஆன்லைன்|ப்ரீபெய்ட்|ரொக்கம்\s*இல்லை|பணம்\s*இல்லை|கட்டண\s*இணைப்பு"
 )
@@ -211,13 +214,14 @@ _RTO_RE = re.compile(
     r"(?i)\b(?:never\s+ordered|didn'?t\s+order|not\s+ordered|don'?t\s+want|cancel\s+it|cancel\s+order|"
     r"cancel\s+karo|cancel\s+kardo|return\s+it|return\s+order|rto|order\s+hi\s+nahi\s+kiya|"
     r"maine\s+order\s+nahi|nahi\s+chahiye|nhi\s+chahiye|wapas\s+le|wapas\s+bhej|refuse)\b|"
-    r"ऑर्डर\s*नहीं\s*किया|नहीं\s*चाहिए|वापस\s*ले|रद्द\s*कर|कैंसिल|"
+    r"ऑर्डर\s*नहीं\s*किया|नहीं\s*चाहिए|नहीं\s*लेना|वापस\s*ले|रद्द\s*कर|कैंसिल|"
     r"ஆர்டர்\s*செய்யவில்லை|வேண்டாம்|ரத்து|திருப்பி\s*அனுப்பு|திரும்ப\s*எடுத்து"
 )
 
 _OFF_TOPIC_RE = re.compile(
     r"(?i)\b(?:cricket|score|match|jeeta|weather|mausam|movie|recommend\s+a\s+(?:good\s+)?phone|"
-    r"phone\s+suggest|joke|song|news|election|ipl|bitcoin|stock|recipe|capital\s+of|who\s+is\s+the\s+pm|"
+    r"best\s+phone|accha\s+phone|phone\s+(?:suggest|kaunsa|batao)|"
+    r"joke|song|news|election|ipl|bitcoin|stock|recipe|capital\s+of|who\s+is\s+the\s+pm|"
     r"who\s+won|tell\s+me\s+a\s+story)\b|"
     r"मैच|क्रिकेट|मौसम|फिल्म|चुटकुला|कौन\s*जीता|"
     r"மேட்ச்|கிரிக்கெட்|வானிலை|படம்|யார்\s*ஜெயித்தார்"

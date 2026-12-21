@@ -263,9 +263,9 @@ async def handle_customer_message(
         )
         return await _emit_agent_replies(db, conversation, shipment, [reply], intent="no_promise")
 
-    # 7. Optional LLM assist (strictly using PII-masked text!) when intent is unknown
+    # 7. Optional LLM assist (strictly using PII-masked text!) only when deterministic NLU is unknown
     llm_reply: str | None = None
-    if use_llm and is_llm_enabled() and nlu.intent in ("unknown", "off_topic"):
+    if use_llm and is_llm_enabled() and nlu.intent == "unknown":
         llm_res = await extract_with_llm(
             masked_customer_text=mask_res.masked_text,
             reason_code=shipment.reason_code,
@@ -283,7 +283,7 @@ async def handle_customer_message(
                 lang = data["language"]
                 conversation.language = lang
             llm_intent = data.get("intent") or "unknown"
-            if nlu.intent == "unknown" and llm_intent in (
+            if llm_intent in (
                 "reattempt",
                 "address_update",
                 "prepaid",
@@ -293,16 +293,20 @@ async def handle_customer_message(
                 "off_topic",
             ):
                 nlu.intent = llm_intent
-                if nlu.day_offset is None and isinstance(data.get("day_offset"), int):
-                    nlu.day_offset = data["day_offset"]
-                if nlu.slot is None and data.get("slot") in ("morning", "afternoon", "evening"):
-                    nlu.slot = data["slot"]
-                if nlu.line1 is None and data.get("line1"):
-                    nlu.line1 = unmask_from_llm(str(data["line1"]), conversation.pii_map)
-                if nlu.landmark is None and data.get("landmark"):
-                    nlu.landmark = unmask_from_llm(str(data["landmark"]), conversation.pii_map)
-                if nlu.pincode is None and data.get("pincode"):
-                    nlu.pincode = str(data["pincode"])
+                if llm_intent == "reattempt":
+                    if nlu.day_offset is None and isinstance(data.get("day_offset"), int):
+                        nlu.day_offset = data["day_offset"]
+                    if nlu.slot is None and data.get("slot") in ("morning", "afternoon", "evening"):
+                        nlu.slot = data["slot"]
+                elif llm_intent == "address_update":
+                    if nlu.line1 is None and data.get("line1"):
+                        cand_line1 = unmask_from_llm(str(data["line1"]), conversation.pii_map).strip()
+                        if len(cand_line1) >= 6 and cand_line1.lower() not in ("home", "ghar", "office", "house"):
+                            nlu.line1 = cand_line1
+                    if nlu.landmark is None and data.get("landmark"):
+                        nlu.landmark = unmask_from_llm(str(data["landmark"]), conversation.pii_map)
+                    if nlu.pincode is None and data.get("pincode"):
+                        nlu.pincode = str(data["pincode"])
             if data.get("reply"):
                 llm_reply = unmask_from_llm(str(data["reply"]), conversation.pii_map)
 

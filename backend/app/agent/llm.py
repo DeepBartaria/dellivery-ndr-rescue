@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from dataclasses import dataclass
@@ -101,9 +102,16 @@ async def extract_with_llm(
     )
 
     try:
-        if provider == "gemini":
-            return await _call_gemini(user_prompt)
-        return await _call_openai_compat(user_prompt, provider=provider)
+        # Enforce a HARD wall-clock timeout (httpx timeout is per-read, so slow reasoning streams can hang 200s+)
+        coro = (
+            _call_gemini(user_prompt)
+            if provider == "gemini"
+            else _call_openai_compat(user_prompt, provider=provider)
+        )
+        return await asyncio.wait_for(coro, timeout=settings.llm_timeout_seconds)
+    except asyncio.TimeoutError:
+        logger.warning("LLM call timed out after %.1fs (%s)", settings.llm_timeout_seconds, provider)
+        return LlmExtraction(ok=False, error=f"{provider} timeout after {settings.llm_timeout_seconds}s")
     except Exception as exc:
         logger.warning("LLM call failed (%s): %s", provider, exc)
         return LlmExtraction(ok=False, error=str(exc))
@@ -153,6 +161,7 @@ async def _call_openai_compat(user_prompt: str, provider: str) -> LlmExtraction:
     payload: dict[str, Any] = {
         "model": s.llm_model,
         "temperature": 0.1,
+        "max_tokens": 512,
         "messages": [
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
