@@ -1,4 +1,6 @@
 from functools import lru_cache
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -43,9 +45,24 @@ class Settings(BaseSettings):
     def normalized_database_url(self) -> str:
         url = self.database_url.strip()
         if url.startswith("postgres://"):
-            return url.replace("postgres://", "postgresql+asyncpg://", 1)
-        if url.startswith("postgresql://") and "+asyncpg" not in url:
-            return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+            url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+        elif url.startswith("postgresql://") and "+asyncpg" not in url:
+            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+        # asyncpg uses `ssl=require` instead of libpq's `sslmode=require` and rejects `channel_binding`
+        if url.startswith("postgresql+asyncpg://") and "?" in url:
+            parts = urlsplit(url)
+            pairs = []
+            for k, v in parse_qsl(parts.query, keep_blank_values=True):
+                lk = k.lower()
+                if lk == "channel_binding":
+                    continue
+                if lk == "sslmode":
+                    if v.lower() in ("require", "verify-ca", "verify-full", "prefer"):
+                        pairs.append(("ssl", "require"))
+                    continue
+                pairs.append((k, v))
+            url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(pairs), parts.fragment))
         return url
 
 
