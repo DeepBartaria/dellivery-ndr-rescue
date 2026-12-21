@@ -49,3 +49,5 @@
 | Eval Hook 7f: Ambiguous turn via live `openrouter/free` | PASS (`reattempt`, +1d afternoon, ₹0 LLM cost) |
 | Frontend routes (`/`, `/console`, `/chat`, `/chat/[id]`, `/brands`, `/eval`) | PASS (all HTTP `200`, `next_error=0`) |
 | SSE stream (`GET /api/events/stream`) | PASS (`: connected`) |
+| Hidden-conversation regression suite (`tests/test_hidden_conversations.py`) | PASS (weekdays, Sundays, `>3d` window, clock times `10am`/`2pm`/`6pm`, `opp`/`ke samne`/`எதிரில்` landmarks, unserviceable `999999` recovery, extended abuse/opt-out/discount variants) |
+| Total `pytest` suite | **26 / 26 PASS** |
