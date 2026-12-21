@@ -504,7 +504,9 @@ async def _run_state_machine(
                 "slot": slot,
                 "ready": False,
             }
-            return [templates.sunday_notice(resolved.suggested_iso or resolved.iso_date, lang)]
+            if resolved.is_sunday:
+                return [templates.sunday_notice(resolved.suggested_iso or resolved.iso_date, lang)]
+            return [templates.out_of_window_notice(resolved.suggested_iso or resolved.iso_date, lang)]
 
         conversation.pending_proposal = {
             "action": "reattempt",

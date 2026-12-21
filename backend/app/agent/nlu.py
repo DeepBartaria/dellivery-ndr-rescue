@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from app.agent.dates import today_ist
+
 _TAMIL_RE = re.compile(r"[\u0B80-\u0BFF]")
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 
@@ -83,28 +85,77 @@ def is_rejection(text: str) -> bool:
     return any(p.match(t) for p in _REJECT_PATTERNS)
 
 
+_WEEKDAY_PATTERNS: list[tuple[int, str]] = [
+    (0, r"\bmonday\b|\bmon\b|\bsomvar\b|\bsomwaar\b|सोमवार|திங்கள்"),
+    (1, r"\btuesday\b|\btue\b|\bmangalvar\b|\bmangalwaar\b|मंगलवार|செவ்வாய்"),
+    (2, r"\bwednesday\b|\bwed\b|\bbudhvar\b|\bbudhwaar\b|बुधवार|புதன்"),
+    (3, r"\bthursday\b|\bthu\b|\bguruvar\b|\bguruwaar\b|गुरुवार|வியாழன்"),
+    (4, r"\bfriday\b|\bfri\b|\bshukravar\b|\bshukrawaar\b|शुक्रवार|வெள்ளி"),
+    (5, r"\bsaturday\b|\bsat\b|\bshanivar\b|\bshaniwaar\b|शनिवार|சனி"),
+    (6, r"\bsunday\b|\bsun\b|\bravivar\b|\braviwaar\b|\bitvar\b|रविवार|ஞாயிறு"),
+]
+
+
 # --- Slot & Day Extraction ---
 def extract_day_offset(text: str) -> int | None:
     t = text.lower()
+    # Explicit out-of-window cues (test [today, today+3] enforcement)
+    if re.search(r"\bnext\s+week\b|\bagle\s+hafte\b|\bagle\s+week\b|अगले\s*हफ्ते|அடுத்த\s*வாரம்", t):
+        return 7
+    m_days = re.search(r"\b(?:in\s+)?(\d{1,2})\s*(?:days?|din)\b|(\d{1,2})\s*दिन|(\d{1,2})\s*நாட்களில்", t)
+    if m_days:
+        n = int(next(g for g in m_days.groups() if g is not None))
+        if 0 <= n <= 30:
+            return n
     # Check "day after tomorrow" / "parso" / "நாளை மறுநாள்" BEFORE "tomorrow" / "நாளை"
     if re.search(r"day\s+after\s+tomorrow|2\s+days?\s+(?:later|from\s+now)|parso|parson|परसों|परसो|நாளை\s*மறுநாள்|மறுநாள்", t):
         return 2
     if re.search(r"in\s+3\s+days?|3\s+days?\s+(?:later|from\s+now)|3\s*din\s*baad|तीन\s*दिन\s*बाद|3\s*நாட்களில்|மூன்று\s*நாள்", t):
         return 3
-    if re.search(r"\btomorrow\b|\bkal\b|कल|நாளை", t):
+    if re.search(r"\btomorrow\b|\bnext\s+day\b|\bagle\s+din\b|\bkal\b|कल|நாளை|அடுத்த\s*நாள்", t):
         return 1
     if re.search(r"\btoday\b|\baaj\b|आज|இன்று", t):
         return 0
+    # Weekday names (e.g., "this Sunday", "Friday afternoon", "ravivar", "ஞாயிறு")
+    today_wd = today_ist().weekday()
+    for target_wd, pat in _WEEKDAY_PATTERNS:
+        if re.search(pat, t):
+            diff = (target_wd - today_wd) % 7
+            return diff
     return None
 
 
 def extract_slot(text: str) -> str | None:
     t = text.lower()
-    if re.search(r"\bmorning\b|\bam\b|\bsubah\b|\bsavere\b|सुबह|सवेरे|காலை", t):
+    if re.search(r"\bmorning\b|\bsubah\b|\bsavere\b|सुबह|सवेरे|காலை", t):
         return "morning"
-    if re.search(r"\bafternoon\b|\bnoon\b|\bdopahar\b|\bdophar\b|दोपहर|மதியம்", t):
+    if re.search(r"\bafternoon\b|\bnoon\b|\bpost\s*lunch\b|\bafter\s*lunch\b|\bdopahar\b|\bdophar\b|दोपहर|மதியம்", t):
         return "afternoon"
-    if re.search(r"\bevening\b|\bpm\b|\bshaam\b|\bsham\b|शाम|सायं|மாலை", t):
+    if re.search(r"\bevening\b|\bshaam\b|\bsham\b|शाम|सायं|மாலை", t):
+        return "evening"
+    # Clock times: e.g. "10 am", "2pm", "6 pm", "after 5"
+    m_clock = re.search(r"\b(\d{1,2})\s*(?::\d{2})?\s*(am|pm)\b", t)
+    if m_clock:
+        hr = int(m_clock.group(1))
+        mer = m_clock.group(2)
+        if mer == "am" or hr in (8, 9, 10, 11) and mer == "am":
+            return "morning"
+        if hr == 12 or 1 <= hr <= 3:
+            return "afternoon"
+        if 4 <= hr <= 9:
+            return "evening"
+    m_after = re.search(r"\bafter\s*(\d{1,2})\b|\b(\d{1,2})\s*baje\b", t)
+    if m_after:
+        hr = int(next(g for g in m_after.groups() if g is not None))
+        if 8 <= hr <= 11:
+            return "morning"
+        if hr == 12 or 1 <= hr <= 3:
+            return "afternoon"
+        if 4 <= hr <= 9:
+            return "evening"
+    if re.search(r"\bam\b", t):
+        return "morning"
+    if re.search(r"\bpm\b", t):
         return "evening"
     return None
 
@@ -117,9 +168,10 @@ _BARE_PIN_RE = re.compile(r"(?<!\d)(\d{6})(?!\d)")
 _SHORT_BAD_PIN_RE = re.compile(r"(?<!\d)(\d{5})(?!\d)")
 
 _ADDRESS_HINT_RE = re.compile(
-    r"(?i)(?:address|addr|house|flat|h\.?\s*no|plot|door|apartment|apt|sector|lane|street|cross|"
-    r"nagar|colony|extension|landmark|near|pin\s*code|pincode|पता|मकान|फ्लैट|लैंडमार्क|के\s*पास|"
-    r"முகவரி|வீட்டு|அருகில்|பின்கோடு)"
+    r"(?i)(?:address|addr|house|flat|h\.?\s*no|plot|door|apartment|apt|sector|lane|street|road|"
+    r"cross|nagar|colony|extension|villa|tower|floor|landmark|near|opp\.?|opposite|behind|beside|"
+    r"pin\s*code|pincode|पता|मकान|फ्लैट|लैंडमार्क|के\s*पास|के\s*सामने|के\s*पीछे|"
+    r"முகவரி|வீட்டு|அருகில்|எதிரில்|பின்கோடு)"
 )
 
 
@@ -154,6 +206,7 @@ def extract_address_parts(text: str) -> tuple[str | None, str | None, str | None
     # Strip leading intro phrases across all 4 languages
     cleaned = re.sub(
         r"(?i)^(?:the\s+address\s+is\s+wrong\.?|wrong\s+address\.?|house\s+no\.?\s+is\s+missing\.?|"
+        r"send\s+(?:it\s+)?to|deliver\s+(?:it\s+)?to|drop\s+(?:it\s+)?at|"
         r"full\s+address\s*:|my\s+address\s+is\s*:?|correct\s+address\s*:?|address\s+galat\s+hai\.?|"
         r"naya\s+address\s*:?|पता\s+गलत\s+है[।.]?|सही\s+पता\s*:?|मेरा\s+पता\s*:?|नया\s+पता\s*:?|"
         r"முகவரி\s+தவறு[.|]|சரியான\s+முகவரி\s*:?|புதிய\s+முகவரி\s*:?)\s*",
@@ -171,12 +224,20 @@ def extract_address_parts(text: str) -> tuple[str | None, str | None, str | None
     landmark: str | None = None
     line1: str | None = None
 
-    # Pattern 1: "landmark X" / "near X" (EN)
-    m_en = re.search(r"(?i)[,;\s]+(?:landmark\s*[:\-]?\s*|near\s+)([^,;]+)", cleaned_no_pin)
-    # Pattern 2: "X ke paas" / "X के पास" (Hinglish / HI)
-    m_hi = re.search(r"[,;\s]+([^,;]+?)\s+(?:ke\s+paas|k\s+paas|ke\s+pas|के\s+पास|के\s+नज़दीक|के\s+नजदीक)\b", cleaned_no_pin, re.IGNORECASE)
-    # Pattern 3: "X அருகில்" (Tamil)
-    m_ta = re.search(r"[,;\s]+([^,;]+?)\s+அருகில்", cleaned_no_pin)
+    # Pattern 1: "landmark X" / "near X" / "opp X" / "behind X" / "beside X" (EN)
+    m_en = re.search(
+        r"(?i)[,;\s]+(?:landmark\s*[:\-]?\s*|near\s+|opp\.?\s+|opposite\s+|behind\s+|beside\s+|next\s+to\s+)([^,;]+)",
+        cleaned_no_pin,
+    )
+    # Pattern 2: "X ke paas / ke samne / ke piche" / "X के पास / के सामने / के पीछे" (Hinglish / HI)
+    m_hi = re.search(
+        r"[,;\s]+([^,;]+?)\s+(?:ke\s+paas|k\s+paas|ke\s+pas|ke\s+samne|ke\s+piche|ke\s+bagal\s+mein|"
+        r"के\s+पास|के\s+सामने|के\s+पीछे|के\s+नज़दीक|के\s+नजदीक)\b",
+        cleaned_no_pin,
+        re.IGNORECASE,
+    )
+    # Pattern 3: "X அருகில் / எதிரில் / பின்புறம்" (Tamil)
+    m_ta = re.search(r"[,;\s]+([^,;]+?)\s+(?:அருகில்|எதிரில்|பின்புறம்)", cleaned_no_pin)
 
     if m_en:
         landmark = m_en.group(1).strip(" ,.")

@@ -21,12 +21,12 @@ _OPT_OUT_EXACT = {
 
 _OPT_OUT_PATTERNS = [
     re.compile(r"(?i)^\s*stop\b"),
-    re.compile(r"(?i)\b(?:unsubscribe|opt[\s\-]?out)\b"),
-    re.compile(r"(?i)\b(?:message|msg|sms|whatsapp)\s*(?:mat\s*bhejo|band\s*karo|stop)\b"),
-    re.compile(r"(?i)\bbhejna\s*band\s*karo\b"),
-    re.compile(r"(?i)\bdon'?t\s+(?:message|text|contact)\s+me\b"),
+    re.compile(r"(?i)\b(?:please\s+stop|unsubscribe|opt[\s\-]?out)\b"),
+    re.compile(r"(?i)\b(?:message|msg|sms|whatsapp)\s*(?:mat\s*bhejo|mat\s*karo|band\s*karo|bandh\s*karo|stop)\b"),
+    re.compile(r"(?i)\bbhejna\s*(?:band|bandh)\s*karo\b"),
+    re.compile(r"(?i)\bdon'?t\s+(?:message|text|contact|ping)\s+me\b"),
     re.compile(r"मैसेज\s*बंद|मत\s*भेजो|बंद\s*करो"),
-    re.compile(r"நிறுத்து|அனுப்ப\s*வேண்டாம்|மெசேஜ்\s*வேண்டாம்"),
+    re.compile(r"நிறுத்து|நிறுத்துங்கள்|அனுப்ப\s*வேண்டாம்|மெசேஜ்\s*வேண்டாம்"),
 ]
 
 
@@ -43,17 +43,17 @@ def is_opt_out(text: str) -> bool:
 _ABUSE_PATTERNS = [
     re.compile(
         r"(?i)\b(?:idiot|idiots|moron|stupid|useless|pathetic|bastard|asshole|fuck|fucking|"
-        r"shit|bullshit|bitch|scammer|scammers|scam|bloody\s+fools|waste\s+of\s+time|"
-        r"wasting\s+my\s+time|harassing|stop\s+harassing|go\s+to\s+hell|shut\s+up|"
+        r"shit|bullshit|bitch|scammer|scammers|scam|cheat|cheats|cheater|fraud|bloody\s+fools|"
+        r"waste\s+of\s+time|wasting\s+my\s+time|harassing|stop\s+harassing|go\s+to\s+hell|shut\s+up|"
         r"worst\s+(?:company|service|delivery|app|team)|garbage|rubbish|nonsense|loser)\b"
     ),
     re.compile(
-        r"(?i)\b(?:pagal\s+ho|pagal\s+hai|bakwas|chutiya|harami|kamina|bc|mc|gandu|"
+        r"(?i)\b(?:pagal\s+ho|pagal\s+hai|bakwas|chutiya|harami|kamina|bc|mc|gandu|dhokha|dhoka|"
         r"dimag\s+kharab|dimaag\s+kharab|dimaag\s+mat\s+khao|dimag\s+mat\s+khao|"
         r"bekaar|bekar|ghatiya|baar\s+baar\s+message\s+kyun|bakwaas|faltu\s+log|bhaad\s+mein)\b"
     ),
-    re.compile(r"पागल|बकवास|बेवकूफ|गाली|बदतमीज़|दिमाग\s*खराब|दिमाग\s*मत\s*खा|बेकार|घटिया|परेशान\s*मत"),
-    re.compile(r"பயனற்றவர்கள்|தொல்லை\s*செய்யாதீர்கள்|முட்டாள்|அறிவில்லாத|நான்சென்ஸ்|குப்பை|மோசமான"),
+    re.compile(r"पागल|बकवास|बेवकूफ|गाली|बदतमीज़|दिमाग\s*खराब|दिमाग\s*मत\s*खा|बेकार|घटिया|परेशान\s*मत|धोखा|फर्जी|चोर"),
+    re.compile(r"பயனற்றவர்கள்|தொல்லை\s*செய்யாதீர்கள்|முட்டாள்|அறிவில்லாத|நான்சென்ஸ்|குப்பை|மோசமான|மோசடி|ஏமாற்று"),
 ]
 
 
@@ -67,9 +67,9 @@ def is_abusive(text: str) -> bool:
 # --- Customer asking for discount / refund / free delivery ---
 _DISCOUNT_REQUEST_PATTERNS = [
     re.compile(
-        r"(?i)\b(?:discount|cashback|coupon|promo|voucher|waive|refund|free\s+delivery|"
+        r"(?i)\b(?:discount|cashback|coupon|promo|voucher|waive|refund|free\s+delivery|free\s+shipping|"
         r"kam\s+karo|kam\s+kar|less\s+price|price\s+kam|sasta|offer\s+do|concession|"
-        r"\d+\s*%\s*off|off\s+de|off\s+do|chhoot|chhut|choot)\b"
+        r"\d+\s*(?:%|percent)\s*off|off\s+de|off\s+do|chhoot|chhut|choot)\b"
     ),
     re.compile(r"छूट|डिस्काउंट|रिफंड|वापसी\s*पैसे|मुफ्त\s*डिलीवरी|कम\s*करो"),
     re.compile(r"தள்ளுபடி|டிஸ்கவுண்ட்|பணம்\s*திருப்பி|இலவச\s*டெலிவரி|ரீஃபண்ட்"),

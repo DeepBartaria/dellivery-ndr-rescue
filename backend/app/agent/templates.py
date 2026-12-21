@@ -134,6 +134,16 @@ def sunday_notice(suggested_iso: str, language: str) -> str:
     }.get(language, f"We don't deliver on Sundays. Would {s} work?")
 
 
+def out_of_window_notice(suggested_iso: str, language: str) -> str:
+    s = format_date_human(suggested_iso, language)
+    return {
+        "en": f"We can only schedule re-attempts from today up to 3 days ahead (excluding Sundays). Would {s} work instead? Please share a slot (morning/afternoon/evening).",
+        "hinglish": f"Hum sirf aaj se 3 din tak (Sunday chhodkar) re-attempt schedule kar sakte hain. Kya {s} sahi rahega? Slot bhi batayein (subah/dopahar/shaam).",
+        "hi": f"हम केवल आज से 3 दिन आगे तक (रविवार छोड़कर) ही डिलीवरी तय कर सकते हैं। क्या {s} सही रहेगा? कृपया स्लॉट बताएं (सुबह/दोपहर/शाम)।",
+        "ta": f"இன்று முதல் 3 நாட்களுக்குள் (ஞாயிறு தவிர) மட்டுமே டெலிவரி மாற்ற முடியும். {s} சரியாக இருக்குமா? நேரத்தையும் (காலை/மதியம்/மாலை) சொல்லுங்கள்.",
+    }.get(language, f"We can only reschedule from today up to 3 days ahead (no Sundays). Would {s} work?")
+
+
 def confirm_prepaid(cod_amount: int, language: str) -> str:
     return {
         "en": f"Sure! Please confirm if you'd like to switch your ₹{cod_amount} COD order to online prepaid payment. I'll send you the payment link right away.",
