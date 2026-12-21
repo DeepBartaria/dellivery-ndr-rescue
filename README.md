@@ -23,8 +23,8 @@
   <a href="https://dellivery-ndr-rescue-aqcv.onrender.com/healthz">
     <img src="https://img.shields.io/badge/API-RENDER_LIVE-46E3B7?style=for-the-badge&logo=render&logoColor=0B1F1B" alt="Live Backend on Render" />
   </a>
-  <a href="https://github.com/DeepBartaria/dellivery-ndr-rescue/releases/tag/v1.1.0">
-    <img src="https://img.shields.io/badge/RELEASE-v1.1.0-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.1.0" />
+  <a href="https://github.com/DeepBartaria/dellivery-ndr-rescue/releases/tag/v1.3.0">
+    <img src="https://img.shields.io/badge/RELEASE-v1.3.0-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.3.0" />
   </a>
 </p>
 
@@ -297,7 +297,7 @@ dellivery-ndr-rescue/
 │   └── test_report.md     # Live openrouter/free + TMS sandbox E2E audit
 ├── data/pilot_pack/       # Pilot dataset (2,000 NDRs + 300 sample conversations)
 ├── ARCHITECTURE.md        # System diagram, ER data model, flows & trade-offs
-├── CHANGELOG.md           # Release notes (v1.0.0 – v1.2.0)
+├── CHANGELOG.md           # Release notes (v1.0.0 – v1.3.0)
 ├── render.yaml            # Render free-tier Blueprint
 └── docker-compose.yml
 ```

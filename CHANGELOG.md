@@ -2,6 +2,36 @@
 
 All notable changes to **Dellivery NDR Rescue** are documented in this file.
 
+## [v1.3.0] — 2026-12-21
+
+**Live Frontend (Vercel):** https://dellivery-ndr-rescue-beige.vercel.app  
+**Live Backend / Eval Hooks (Render):** https://dellivery-ndr-rescue-aqcv.onrender.com  
+**Healthcheck:** https://dellivery-ndr-rescue-aqcv.onrender.com/healthz
+
+### Added
+- **[ARCHITECTURE.md](ARCHITECTURE.md):** System diagram, complete Mermaid ER data model (7 tables), runtime flows, lost-response reconciliation sequence, and architectural trade-offs.
+- **README upgrades:** Test access/no-login guide, `.env.example` reference, updated feature status matrix, and transparent AI Usage Log.
+- **Hidden-conversation regression suite** (`backend/tests/test_hidden_conversations.py`) and gap-closure tests (`backend/tests/test_gaps_closed.py`).
+- **Auto-release workflow** (`.github/workflows/release.yml`) to auto-publish green `Latest` GitHub Releases on `v*` tags.
+
+### Fixed & Hardened
+- **M5:** Added explicit **`Resolved`** KPI card to the Ops Console strip (7 responsive cards).
+- **G2:** Enforced per-brand `languages` in `orchestrator.py` with fallback to `default_language` and `BRAND_LANGUAGE_FALLBACK` timeline event.
+- **Bonus:** `send_single_reminder()` now automatically triggers outbound voice escalation **once** when a no-reply customer escalates to `NEEDS_OPS`.
+- **Unseen conversations:** Added weekday/Sunday detection (`ravivar`, `रविवार`, `ஞாயிறு`), `>3 day` out-of-window rejection (`next week`, `in 5 days`, `agle hafte`), clock-time parsing (`10 am`, `post lunch`, `6 pm`, `after 5`), expanded landmarks (`opp`, `opposite`, `behind`, `beside`, `ke samne`, `के सामने`, `எதிரில்`), and broader `STOP`/abuse/discount variants.
+
+### Verification
+- **26 / 26 `pytest` passed** (`3.70s`)
+- **300 / 300 (100.0%)** eval harness · **0 safety violations** · **₹0.13 / rescue**
+- Live Render `/healthz` (`db: up`, `eval_hooks_enabled: true`, `llm_provider: openrouter`) & live Vercel `/`, `/console` all **HTTP `200`**
+
+---
+
+## [v1.2.0] — 2026-12-21
+- Added `.github/workflows/release.yml` to auto-publish latest GitHub Releases on `v*` tag pushes.
+
+---
+
 ## [v1.1.0] — 2026-12-21
 
 **Live Frontend (Vercel):** https://dellivery-ndr-rescue-beige.vercel.app  

@@ -27,4 +27,4 @@ jobs:
             - **Live Backend / Eval Hooks (Render):** https://dellivery-ndr-rescue-aqcv.onrender.com
             - **Healthcheck:** https://dellivery-ndr-rescue-aqcv.onrender.com/healthz
             - **Database:** Neon Serverless PostgreSQL (20 seeded demo conversations, 10 brands)
-            - **Verification:** `18/18` pytest passed · `300/300` eval accuracy · `0` safety violations · `₹0.13/rescue`
+            - **Verification:** `26/26` pytest passed · `300/300` eval accuracy · `0` safety violations · `₹0.13/rescue`
