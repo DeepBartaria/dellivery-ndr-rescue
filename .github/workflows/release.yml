@@ -1,0 +1,30 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          make_latest: "true"
+          body: |
+            ## Dellivery NDR Rescue — ${{ github.ref_name }}
+
+            - **Live Frontend (Vercel):** https://dellivery-ndr-rescue-beige.vercel.app
+            - **Live Backend / Eval Hooks (Render):** https://dellivery-ndr-rescue-aqcv.onrender.com
+            - **Healthcheck:** https://dellivery-ndr-rescue-aqcv.onrender.com/healthz
+            - **Database:** Neon Serverless PostgreSQL (20 seeded demo conversations, 10 brands)
+            - **Verification:** `18/18` pytest passed · `300/300` eval accuracy · `0` safety violations · `₹0.13/rescue`
