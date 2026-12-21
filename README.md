@@ -52,14 +52,14 @@
 </p>
 
 <p>
-  <a href="#architecture"><strong>Architecture</strong></a> ·
+  <a href="ARCHITECTURE.md"><strong>Architecture</strong></a> ·
   <a href="#evaluation--benchmarks"><strong>Benchmarks</strong></a> ·
   <a href="#automated-eval-hooks"><strong>Eval Hooks</strong></a> ·
-  <a href="#safety--privacy"><strong>Safety</strong></a> ·
+  <a href="#feature-status"><strong>Feature Status</strong></a> ·
+  <a href="#test-access--logins"><strong>Test Access</strong></a> ·
+  <a href="#ai-usage-log"><strong>AI Usage Log</strong></a> ·
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
-  <a href="#deployment"><strong>Deploy</strong></a> ·
-  <a href="docs/discovery.md"><strong>Discovery Note</strong></a> ·
-  <a href="docs/test_report.md"><strong>Test Report</strong></a>
+  <a href="docs/discovery.md"><strong>Discovery Note</strong></a>
 </p>
 
 </div>
@@ -109,27 +109,27 @@ sequenceDiagram
 | Benchmark Suite | Result | Details |
 | :--- | :--- | :--- |
 | **300 Sample Conversations** ([eval_report.md](docs/eval_report.md)) | **300 / 300 (100.0%)** | `reattempt` 97/97 · `address_update` 55/55 · `prepaid` 31/31 · `rto` 26/26 · `no_reply` 21/21 · `close_politely` 20/20 · `redirect` 18/18 · `no_promise` 17/17 · `opt_out` 15/15 |
-| **Unit, Contract & LLM Resilience** (`pytest`) | **16 / 16 PASS** | Pagination, `429 Retry-After`, `500` backoff, lost-response write reconciliation, PII vault, log redaction, `STOP` lock, Sunday skip, hard 12s LLM timeout, adversarial discount blocking |
+| **Unit, Contract & LLM Resilience** (`pytest`) | **20 / 20 PASS** | Pagination, `429 Retry-After`, `500` backoff, lost-response write reconciliation, PII vault, log redaction, `STOP` lock, Sunday skip, hard 12s LLM timeout, brand language enforcement, auto voice escalation, Neon SSL URL normalization |
 | **Live `openrouter/free` Stress Test** ([test_report.md](docs/test_report.md)) | **10 / 10 valid JSON** | EN, Hinglish, Hindi Devanagari, Tamil script · 0 PII leaked · ₹0.00 LLM token cost |
 | **Live TMS Sandbox E2E** ([test_report.md](docs/test_report.md)) | **6 / 6 PASS** | Hinglish address update (`11001` rejected → `110016` saved), Tamil re-attempt, Hindi prepaid + payment link, English RTO, `STOP` opt-out, live LLM turn via `/api/eval/*` |
 
 ---
 
-## Requirements Coverage
+## Feature Status
 
-| Tier | Requirement | Status | Implementation |
+| Tier | Requirement | Status | Implementation & Verification |
 | :--- | :--- | :---: | :--- |
-| **M1** | Discovery note (max 2 pages) | ✅ | [docs/discovery.md](docs/discovery.md) — users, baseline, targets, scope/non-scope, risks |
-| **M2** | Resilient TMS client | ✅ | [rate_limiter.py](backend/app/tms/rate_limiter.py) (26 RPM), [client.py](backend/app/tms/client.py), [writeback.py](backend/app/tms/writeback.py) |
-| **M3** | Multilingual conversation agent | ✅ | EN / Hinglish / Hindi / Tamil, 5 NDR reasons, pincode & IST slot validation, confirm-before-write, max 1 reminder, polite close on abuse |
-| **M4** | Write-back & shipment timeline | ✅ | Idempotent TMS outbox + append-only `timeline_events` + SSE live updates |
-| **M5** | Ops console & customer chat | ✅ | `/console` (triage tabs, KPI strip, PII mask toggle, human takeover, tabbed inspector) + `/chat` split-screen WhatsApp simulator |
-| **M6** | Safety & privacy | ✅ | Reversible PII token vault, auto-redacting log filter, no-promise discount/refund blocker, instant `STOP` opt-out |
-| **G1** | Eval harness & ₹/rescue cost | ✅ | [scripts/run_eval.py](backend/scripts/run_eval.py) + `/eval` dashboard |
-| **G2** | Per-brand configuration | ✅ | `/brands` — tone (`warm`/`concise`/`formal`), allowed actions, languages, live preview |
-| **Bonus** | Hindi & Tamil script replies | ✅ | Native Devanagari & Tamil templates + NLU + script preservation |
-| **Bonus** | Pincode serviceability check | ✅ | Live TMS `/v1/pincodes/{pin}` + DB cache + format validation + optional India Post fallback |
-| **Bonus** | Outbound voice escalation | ✅ | [voice.py](backend/app/services/voice.py) — Twilio Programmable Voice when configured, safe simulation fallback otherwise |
+| **M1** | Discovery note (max 2 pages) | ✅ Done | [docs/discovery.md](docs/discovery.md) (87 lines / 1,099 words) — users, baseline vs target metrics, scope/non-scope, risks |
+| **M2** | Resilient TMS client | ✅ Done | [rate_limiter.py](backend/app/tms/rate_limiter.py) (26 RPM), [client.py](backend/app/tms/client.py), [writeback.py](backend/app/tms/writeback.py) (persisted `Idempotency-Key` + reconcile-on-timeout) |
+| **M3** | Multilingual conversation agent | ✅ Done | EN / Hinglish / Hindi / Tamil, 5 NDR reasons, pincode & IST slot validation, confirm-before-write, max 1 reminder, polite close on abuse |
+| **M4** | Write-back & shipment timeline | ✅ Done | `reattempt`, `address`, `payment-mode`, `rto`, `opt-out` verified live + append-only `timeline_events` + SSE |
+| **M5** | Ops console & customer chat | ✅ Done | `/console` (triage tabs, filters, **`Contacted`, `Resolved`, `Rescued %`, `RTO Rate`, `Median TTR`, `Cost / Rescue`, `Freight Saved`**, PII mask toggle, human takeover/macros, tabbed inspector) + `/chat` split-screen simulator |
+| **M6** | Safety & privacy | ✅ Done | Reversible PII token vault, auto-redacting log filter, no-promise discount/refund blocker, instant `STOP` opt-out |
+| **G1** | Eval harness & ₹/rescue cost | ✅ Done | [scripts/run_eval.py](backend/scripts/run_eval.py) (**300/300**, ₹0.13/rescue) + `/eval` dashboard |
+| **G2** | Per-brand configuration | ✅ Done | `/brands` — `tone`, `allowed_actions`, and `languages` **all enforced live** in [orchestrator.py](backend/app/agent/orchestrator.py) + live preview bubble |
+| **Bonus** | Hindi & Tamil script replies | ✅ Done | Native Devanagari (`69/69`) & Tamil (`49/49`) templates + NLU + live TMS E2E verified |
+| **Bonus** | Pincode serviceability check | ✅ Done | Live TMS `GET /v1/pincodes/{pin}` + DB cache + format check + optional India Post fallback |
+| **Bonus** | Outbound voice escalation | ✅ Done* | Auto-triggers **once** on no-reply escalation after 1 reminder (plus manual button). \*Runs in `mock` (`SIMULATED`) mode without Twilio creds; live dialing when `VOICE_PROVIDER=twilio` + `TWILIO_*` env vars are set |
 
 ---
 
@@ -222,10 +222,41 @@ docker compose up --build
 
 ```bash
 cd backend
-.venv/bin/pytest -v                       # 16/16 unit, contract & LLM resilience tests
+.venv/bin/pytest -v                       # 20/20 unit, contract, config & LLM resilience tests
 .venv/bin/python scripts/run_eval.py      # 300/300 sample conversations
 .venv/bin/python scripts/run_eval.py --llm
 ```
+
+---
+
+## Test Access & Logins
+
+- **Authentication / Login:** **None required** for this pilot demo — open the live URLs directly:
+  - **Live Landing Page:** https://dellivery-ndr-rescue-beige.vercel.app
+  - **Live Ops Console (20 seeded conversations):** https://dellivery-ndr-rescue-beige.vercel.app/console
+  - **Live WhatsApp Simulator:** https://dellivery-ndr-rescue-beige.vercel.app/chat
+  - **Live Backend API / Swagger Docs:** https://dellivery-ndr-rescue-aqcv.onrender.com/docs
+  - **Eval Hook Base URL:** `https://dellivery-ndr-rescue-aqcv.onrender.com` (`ENABLE_EVAL_HOOKS=true`)
+- **TMS Sandbox Tenant Key (for testing eval hooks):**
+  ```bash
+  curl -sX POST https://d2fx6o52qv8n2b.cloudfront.net/v1/sandbox/tenants \
+    -H "Content-Type: application/json" -d '{"name":"reviewer-test"}'
+  ```
+- **Environment templates (no real secrets committed):**
+  - Backend: [backend/.env.example](backend/.env.example) (`DATABASE_URL`, `TMS_BASE_URL`, `TMS_API_KEY`, `ENABLE_EVAL_HOOKS`, `ENABLE_SCHEDULER`, `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT_SECONDS`, `VOICE_PROVIDER`, `CORS_ORIGINS`)
+  - Frontend: [frontend/.env.example](frontend/.env.example) (`NEXT_PUBLIC_API_URL`)
+
+---
+
+## AI Usage Log
+
+| Stage | AI Tool / Model | How Used | Verification Done |
+| :--- | :--- | :--- | :--- |
+| **Engineering & UI** | Google Antigravity (AI coding assistant) | Scaffolded FastAPI backend, Next.js 15 frontend, bespoke SVG docs, Dockerfile, Render blueprint, GitHub Actions CI/release workflows, and pytest suites | Reviewed every file, fixed real issues caught live (logging `%d` arg bug, `httpx` per-read LLM timeout, price-vs-pincode misparse, `next@15.1.6` CVE upgrade, variable Google font bug, missing `alembic` COPY, Neon `sslmode`→`ssl`) |
+| **Runtime Agent LLM** | `openrouter/free` (OpenRouter free router) | Called **only** when deterministic multilingual NLU returns `unknown`, strictly with PII-masked tokens (`<PHONE_1>`, `<NAME_1>`, `<ADDR_1>`), `max_tokens: 512`, and hard `12.0s` timeout | 10/10 live scenarios verified (0 PII leaked, ₹0.00 token cost) + adversarial discount reply blocked by deterministic output guardrail ([test_report.md](docs/test_report.md)) |
+| **Safety & Eval** | Deterministic code (no LLM needed) | PII vault, log redactor, `STOP` opt-out, abuse filter, no-promise discount/refund blocker, pincode & IST date validators, idempotent TMS write-back | 20/20 `pytest` + 300/300 eval harness ([eval_report.md](docs/eval_report.md)) + 6/6 live TMS sandbox E2E |
+
+> Full system diagram, ER data model, and design trade-offs: **[ARCHITECTURE.md](ARCHITECTURE.md)**
 
 ---
 
@@ -265,6 +296,9 @@ dellivery-ndr-rescue/
 │   ├── eval_report.md     # 300-conversation eval harness report
 │   └── test_report.md     # Live openrouter/free + TMS sandbox E2E audit
 ├── data/pilot_pack/       # Pilot dataset (2,000 NDRs + 300 sample conversations)
+├── ARCHITECTURE.md        # System diagram, ER data model, flows & trade-offs
+├── CHANGELOG.md           # Release notes (v1.0.0 – v1.2.0)
+├── render.yaml            # Render free-tier Blueprint
 └── docker-compose.yml
 ```
 
