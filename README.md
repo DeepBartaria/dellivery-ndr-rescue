@@ -17,7 +17,16 @@
 <br />
 
 <p>
-  <img src="https://img.shields.io/badge/NEXT.JS-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
+  <a href="https://dellivery-ndr-rescue-beige.vercel.app">
+    <img src="https://img.shields.io/badge/LIVE_DEMO-VERCEL-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo on Vercel" />
+  </a>
+  <a href="https://github.com/DeepBartaria/dellivery-ndr-rescue/releases/tag/v1.0.0">
+    <img src="https://img.shields.io/badge/RELEASE-v1.0.0-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.0" />
+  </a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/NEXT.JS-15.5-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15.5" />
   <img src="https://img.shields.io/badge/REACT-19-61DAFB?style=for-the-badge&logo=react&logoColor=0B1F1B" alt="React 19" />
   <img src="https://img.shields.io/badge/TYPESCRIPT-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/TAILWIND_CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />

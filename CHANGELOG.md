@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to **Dellivery NDR Rescue** are documented in this file.
+
+## [v1.0.0] — 2026-12-21
+
+**Live Frontend (Vercel):** https://dellivery-ndr-rescue-beige.vercel.app
+
+### Added
+- **Discovery & Scoping ([docs/discovery.md](docs/discovery.md)):** Users, baseline vs. 4-week pilot metrics (RTO 31% → <24%, re-attempt >70%, median TTR <2h, <₹10/rescue), scope/non-scope, and risks.
+- **Resilient TMS Client (`backend/app/tms/`):** Per-key async token-bucket rate limiter (26 RPM buffer below 30 RPM cap), `Retry-After` on `429`, exponential backoff with jitter on `5xx`, pagination, `Idempotency-Key` outbox persisted in PostgreSQL, and **reconcile-on-timeout** (`GET /v1/shipments/{awb}`).
+- **Multilingual NDR Agent (`backend/app/agent/`):** Supports **English, Hinglish, Hindi (Devanagari), and Tamil script** across all 5 NDR reason codes, IST delivery date validation (`[today, today+3]`, excluding Sundays), pincode serviceability check with cache, confirm-before-write state machine, max 1 reminder cap, polite abuse closure, and `openrouter/free` hybrid LLM assist (₹0.00 token cost).
+- **Safety & Privacy (`backend/app/safety/`):** Reversible PII token vault (phone, name, email, stored address), automatic log redaction filter (`tms_*`, `sk-or-v1-*`), sentence-level no-promise refund/discount blocker, and strict `STOP` opt-out suppression.
+- **Automated Evaluation Hooks (`backend/app/api/eval_hooks.py`):** Exact contracts for `POST /api/eval/conversations` and `POST /api/eval/conversations/{id}/messages` gated by `ENABLE_EVAL_HOOKS`.
+- **Ops Console & WhatsApp Simulator (`frontend/`):**
+  - Production landing page (`/`) with opening animation, interactive 4-language WhatsApp phone demo, pilot D2C brand marquee, PII diff viewer, and interactive ROI calculator.
+  - Live Ops Console (`/console`) with triage tabs, clickable KPIs, SSE updates, PII mask toggle, human takeover/macros, voice call escalation, and tabbed TMS/Timeline inspector with `Idempotency-Key` copy.
+  - Split-screen WhatsApp Customer Simulator (`/chat` & `/chat/[id]`).
+  - Per-brand configuration (`/brands`) with live greeting preview.
+  - Eval & Cost dashboard (`/eval`).
+- **Bonus Features:** Native Hindi Devanagari & Tamil script replies, live pincode serviceability check (+ optional India Post fallback), and outbound voice escalation adapter (`Twilio` + simulation fallback).
+- **Visual Documentation:** Custom SVG hero banner, architecture diagram, eval scorecard, and `for-the-badge` README.
+
+### Fixed & Hardened
+- Enforced hard wall-clock LLM timeout (`asyncio.wait_for`, 12s) and `max_tokens: 512` after live `openrouter/free` stress testing caught a 234s reasoning stream.
+- Bypassed redundant LLM calls on deterministic `off_topic` messages (`<1ms`, ₹0.00).
+- Prevented bare 5-digit round prices (e.g., `"20000 ke andar"`) from being misparsed as malformed pincodes.
+- Filtered bare LLM `line1` noise (`"home"`, `"ghar"`, `"office"`) and scoped extracted fields strictly by intent.
+- Fixed numeric `%d` argument formatting inside the PII-redacting log filter.
+- Preserved Hinglish across short neutral pincode corrections (`"Sorry, 110016 hai"`).
+- Upgraded `next` from `15.1.6` to patched `15.5.31` (`CVE-2025-66478`) for Vercel production deployment.
+
+### Verification
+- **300 / 300 (100.0%)** on `backend/scripts/run_eval.py` · **0 safety violations** · **₹0.13 / rescue**
+- **16 / 16 `pytest` passed**
+- **10 / 10 live `openrouter/free` scenarios** returned valid JSON with 0 PII leaked
+- **6 / 6 live TMS sandbox E2E flows** verified directly in TMS state & timeline
