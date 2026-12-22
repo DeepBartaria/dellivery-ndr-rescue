@@ -84,4 +84,12 @@
 | **Unauthorized discount/refund promise** | High | System prompt rule + deterministic post-generation guardrail regex across EN/Hinglish/HI/TA that blocks and rewrites violating replies. |
 | **Invalid/unserviceable pincode or Sunday slot** | Medium | Validate every pincode via TMS `/v1/pincodes/{pin}` (with retry + format check) before confirmation/write; enforce IST `[today, today+3]` non-Sunday dates. |
 | **Messaging opted-out customer (`STOP`)** | High | Pre-LLM deterministic check calls `POST /v1/shipments/{awb}/opt-out`, sets DB lock, sends exactly one confirmation, and suppresses all future outbound messages/reminders. |
-| **No-reply spam annoys customers** | Medium | Hard DB cap of `reminder_count <= 1`; after timeout, auto-escalate to ops queue (`NEEDS_OPS`) and optional voice escalation flag. |
+| **No-reply spam annoys customers** | Medium | Hard DB cap of `reminder_count <= 1`; after timeout, auto-escalate to ops queue (`NEEDS_OPS`) and trigger one voice follow-up. |
+
+---
+
+## 6. Observed Live TMS Sandbox Findings
+
+- **Pincode API quirks:** `GET /v1/pincodes/999999` intermittently returns HTTP `500 {"code":"INTERNAL"}` before returning `valid: true, serviceable: false` on retry; malformed pins (`11001`) return `200` with `valid: false` (caught locally first to save RPM).
+- **Opt-out enforcement:** Once `POST /v1/shipments/{awb}/opt-out` succeeds, subsequent writes return `409 OPTED_OUT` — handled gracefully without retrying.
+- **Prepaid link relay:** `POST /v1/shipments/{awb}/payment-mode` returns `payment_mode: "PREPAID_PENDING"` and a `payment_link` field that the agent relays directly in the customer confirmation.

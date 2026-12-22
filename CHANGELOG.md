@@ -2,6 +2,11 @@
 
 All notable changes to **Dellivery NDR Rescue** are documented in this file.
 
+## [v1.3.1] — 2026-12-22
+- Documented observed live TMS sandbox findings (intermittent `500` on `/v1/pincodes/999999`, `409 OPTED_OUT` handling, `payment_link` relay) in [docs/discovery.md](docs/discovery.md).
+
+---
+
 ## [v1.3.0] — 2026-12-21
 
 **Live Frontend (Vercel):** https://dellivery-ndr-rescue-beige.vercel.app  
