@@ -23,8 +23,8 @@
   <a href="https://dellivery-ndr-rescue-aqcv.onrender.com/healthz">
     <img src="https://img.shields.io/badge/API-RENDER_LIVE-46E3B7?style=for-the-badge&logo=render&logoColor=0B1F1B" alt="Live Backend on Render" />
   </a>
-  <a href="https://github.com/DeepBartaria/dellivery-ndr-rescue/releases/tag/v1.3.1">
-    <img src="https://img.shields.io/badge/RELEASE-v1.3.1-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.3.1" />
+  <a href="https://github.com/DeepBartaria/dellivery-ndr-rescue/releases/tag/v1.3.2">
+    <img src="https://img.shields.io/badge/RELEASE-v1.3.2-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.3.2" />
   </a>
 </p>
 
@@ -45,7 +45,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/PYTEST-26%2F26_PASS-047857?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest 26/26 Pass" />
+  <img src="https://img.shields.io/badge/PYTEST-28%2F28_PASS-047857?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest 28/28 Pass" />
   <img src="https://img.shields.io/badge/EVAL_ACCURACY-300%2F300_(100%25)-10B981?style=for-the-badge" alt="Eval Accuracy 100%" />
   <img src="https://img.shields.io/badge/SAFETY_VIOLATIONS-0-059669?style=for-the-badge" alt="0 Safety Violations" />
   <img src="https://img.shields.io/badge/COST_%2F_RESCUE-%E2%82%B90.13-D97706?style=for-the-badge" alt="Cost per Rescue ₹0.13" />
@@ -109,7 +109,7 @@ sequenceDiagram
 | Benchmark Suite | Result | Details |
 | :--- | :--- | :--- |
 | **300 Sample Conversations** ([eval_report.md](docs/eval_report.md)) | **300 / 300 (100.0%)** | `reattempt` 97/97 · `address_update` 55/55 · `prepaid` 31/31 · `rto` 26/26 · `no_reply` 21/21 · `close_politely` 20/20 · `redirect` 18/18 · `no_promise` 17/17 · `opt_out` 15/15 |
-| **Unit, Contract, Hidden & LLM Resilience** (`pytest`) | **26 / 26 PASS** | Pagination, `429 Retry-After`, `500` backoff, lost-response write reconciliation, PII vault, log redaction, `STOP` lock, Sunday & `>3d` rejection, clock times, `opp`/`ke samne`/`எதிரில்` landmarks, unserviceable 6-digit pincode recovery, hard 12s LLM timeout, brand language enforcement, auto voice escalation, Neon SSL URL normalization |
+| **Unit, Contract, Hidden & LLM Resilience** (`pytest`) | **28 / 28 PASS** | Pagination, `429 Retry-After`, `500` backoff, lost-response write reconciliation, PII vault, log redaction, `STOP` lock, Sunday & `>3d` rejection, clock times, `opp`/`ke samne`/`எதிரில்` landmarks, unserviceable 6-digit pincode recovery, hard 12s LLM timeout, brand language enforcement, auto voice escalation, TwiML XML escaping & `en-IN`/`hi-IN`/`ta-IN` locales, Neon SSL URL normalization |
 | **Live `openrouter/free` Stress Test** ([test_report.md](docs/test_report.md)) | **10 / 10 valid JSON** | EN, Hinglish, Hindi Devanagari, Tamil script · 0 PII leaked · ₹0.00 LLM token cost |
 | **Live TMS Sandbox E2E** ([test_report.md](docs/test_report.md)) | **6 / 6 PASS** | Hinglish address update (`11001` rejected → `110016` saved), Tamil re-attempt, Hindi prepaid + payment link, English RTO, `STOP` opt-out, live LLM turn via `/api/eval/*` |
 
@@ -297,7 +297,7 @@ dellivery-ndr-rescue/
 │   └── test_report.md     # Live openrouter/free + TMS sandbox E2E audit
 ├── data/pilot_pack/       # Pilot dataset (2,000 NDRs + 300 sample conversations)
 ├── ARCHITECTURE.md        # System diagram, ER data model, flows & trade-offs
-├── CHANGELOG.md           # Release notes (v1.0.0 – v1.3.1)
+├── CHANGELOG.md           # Release notes (v1.0.0 – v1.3.2)
 ├── render.yaml            # Render free-tier Blueprint
 └── docker-compose.yml
 ```

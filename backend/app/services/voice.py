@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from html import escape
 
 import httpx
 
@@ -35,7 +36,7 @@ async def trigger_outbound_voice_call(
 
     if provider == "twilio" and settings.twilio_account_sid and settings.twilio_auth_token and phone:
         script = _voice_script(brand=brand, awb=awb, language=language, reason_code=reason_code)
-        twiml = f"<Response><Say>{script}</Say></Response>"
+        twiml = _build_twiml(script=script, language=language)
         url = f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json"
         to_number = phone if phone.startswith("+") else f"+91{phone[-10:]}"
         try:
@@ -69,6 +70,19 @@ async def trigger_outbound_voice_call(
         status="SIMULATED",
         detail=f"Simulated automated voice follow-up in {language} for {masked} (configure TWILIO_* for live dialing).",
     )
+
+
+_TWILIO_LOCALES: dict[str, str] = {
+    "en": "en-IN",
+    "hinglish": "en-IN",
+    "hi": "hi-IN",
+    "ta": "ta-IN",
+}
+
+
+def _build_twiml(*, script: str, language: str) -> str:
+    locale = _TWILIO_LOCALES.get(language, "en-IN")
+    return f'<Response><Say language="{locale}">{escape(script)}</Say></Response>'
 
 
 def _voice_script(*, brand: str, awb: str, language: str, reason_code: str) -> str:
